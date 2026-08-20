@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Employee Task 2</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:#d8d8d8;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh}
+header{padding:22px 24px;border-bottom:1px solid #171717}
+header h1{margin:0;font-size:32px;font-weight:700}
+main{padding:24px;max-width:760px;margin:auto}
+.card{background:#0b0b0b;border:1px solid #1c1c1c;border-radius:22px;padding:28px;box-shadow:0 8px 30px #000}
+h2{margin:0 0 24px;font-size:32px;color:#ddd}
+.subtitle{font-size:20px;line-height:1.35;color:#8f8f8f;margin:0 0 28px}
+label{display:block;font-size:18px;color:#aaa;margin:0 0 10px}
+select,input{width:100%;height:58px;border:1px solid #282828;border-radius:14px;background:#020202;color:#ddd;padding:0 18px;font-size:18px;outline:none}
+.field{margin-bottom:26px}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:55px}
+.eye{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:0;color:#ddd;font-size:24px;cursor:pointer}
+button.login{width:100%;height:62px;border:0;border-radius:14px;background:#70b7ee;color:#06111b;font-size:22px;font-weight:700;cursor:pointer}
+.message{margin-top:18px;text-align:center;color:#76bdf2;min-height:24px}
+@media(max-width:600px){
+ header{padding:22px 24px}
+ header h1{font-size:31px}
+ main{padding:24px}
+ .card{padding:24px}
+ h2{font-size:31px}
+ .subtitle{font-size:19px}
+}
+
+.dashboard .task-row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #222;color:#aaa}
+.dashboard .task-row:last-child{border-bottom:0}
+.overlay{position:fixed;inset:0;background:#000c;align-items:flex-end;justify-content:center;z-index:10}
+.scanner-card{width:100%;max-width:760px;background:#0b0b0b;border:1px solid #252525;border-radius:24px 24px 0 0;padding:25px}
+.close{float:right;width:38px;height:38px;border:0;border-radius:50%;background:#222;color:#ddd;font-size:25px}
+.camera-box{height:260px;border:2px dashed #444;border-radius:18px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:55px;margin:20px 0;background:#030303}
+.camera-box span{font-size:16px;color:#888;margin-top:10px}
+.note{text-align:center;color:#777;font-size:13px;line-height:1.4}
+
+.employee-nav{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:30px}
+.employee-nav button,.nav-back,.back-home,.camera-buttons button{border:0;border-radius:13px;background:#242424;color:#f2f2f2;padding:15px 23px;font-size:18px;font-weight:700;cursor:pointer}
+.employee-nav .nav-active,.cyan-btn{background:#11d9ee;color:#061116}
+.nav-back{width:100%;text-align:left}
+.task-card h2{font-size:31px;margin-top:24px}
+.camera-area{background:#000;border-radius:18px;padding:0 0 8px;margin-top:15px;overflow:hidden}
+.camera-message{background:#171717;border:1px solid #303030;border-radius:18px;padding:22px;font-size:19px;line-height:1.3;margin-bottom:0}
+.camera-area input,.test-row input{margin:0;width:100%;height:58px;background:#020202;border:1px solid #292929;color:#ddd;border-radius:13px;padding:0 18px;font-size:18px}
+.camera-area input{border-radius:0 0 13px 13px}
+.cyan-btn{border:0;border-radius:13px;padding:15px 23px;font-size:18px;font-weight:800;cursor:pointer;margin:20px 0 0}
+.camera-buttons{display:flex;gap:8px;margin-top:0}
+.camera-buttons button{flex:0 0 auto}
+.scan-result{margin-top:22px;background:#171717;border:1px solid #333;border-radius:15px;padding:17px 20px;color:#ff6268;font-size:18px;line-height:1.35}
+.preview-testing,.help-box{margin-top:22px;background:#171717;border:1px solid #333;border-radius:15px;padding:20px;font-size:18px;line-height:1.35}
+.preview-testing strong{font-size:22px}
+.preview-testing p{margin:7px 0 16px}
+.test-row{display:flex;gap:12px;align-items:center}
+.test-row input{flex:1}
+.test-row .cyan-btn{margin:0}
+.wide{width:100%}
+@media(max-width:600px){
+ main{padding:24px}
+ .employee-nav button{font-size:17px;padding:14px 18px}
+ .employee-nav .nav-back{width:auto}
+ .task-card h2{font-size:30px}
+ .camera-message{font-size:18px}
+ .test-row{align-items:stretch}
+ .test-row{flex-direction:column}
+ .test-row .cyan-btn{width:100%}
+}
+
+.admin-stat{background:#101010;border:1px solid #242424;border-radius:20px;padding:24px;margin-bottom:22px}
+.admin-stat strong{display:block;font-size:48px;color:#f2f2f2;line-height:1}
+.admin-stat span{display:block;font-size:18px;margin-top:12px}
+.admin-status h2{font-size:31px}
+.admin-status select{display:block;width:100%;height:58px;margin:14px 0;background:#020202;color:#ddd;border:1px solid #292929;border-radius:14px;padding:0 18px;font-size:18px}
+.admin-table{overflow-x:auto;margin-top:24px}
+.thead,.admin-row{display:grid;grid-template-columns:1fr 1.45fr 1.35fr .95fr .5fr;gap:10px;min-width:600px}
+.thead{font-weight:700;color:#aaa;padding:12px 8px;border-bottom:1px solid #292929}
+.admin-row{padding:15px 8px;border-bottom:1px solid #242424;font-size:17px}
+.status-done{color:#6fe3a2}.status-not{color:#ff6268}
+.admin-list-row{display:flex;justify-content:space-between;gap:15px;padding:18px 0;border-bottom:1px solid #292929;font-size:17px}
+.admin-list-row:last-child{border-bottom:0}
+.admin-list-row span{color:#888;text-align:right}
+
+/* Compact overall sizing */
+body{font-size:15px}
+header{padding:18px 22px}
+header h1{font-size:28px}
+main{padding:20px;max-width:700px}
+.card{border-radius:18px;padding:22px}
+h2{font-size:28px;margin-bottom:18px}
+.subtitle{font-size:17px;line-height:1.3;margin-bottom:22px}
+label{font-size:16px}
+select,input{height:52px;font-size:16px;border-radius:12px}
+.field{margin-bottom:20px}
+button.login{height:56px;font-size:19px;border-radius:12px}
+.employee-nav{gap:9px;margin-bottom:24px}
+.employee-nav button,.nav-back,.back-home,.camera-buttons button{padding:12px 18px;font-size:16px;border-radius:11px}
+.task-card h2{font-size:28px}
+.camera-message{font-size:16px;padding:18px}
+.cyan-btn{padding:12px 18px;font-size:16px;border-radius:11px;margin-top:16px}
+.camera-buttons{gap:7px}
+.preview-testing,.help-box{margin-top:18px;padding:17px;font-size:16px}
+.preview-testing strong{font-size:19px}
+.admin-stat{border-radius:17px;padding:20px;margin-bottom:18px}
+.admin-stat strong{font-size:42px}
+.admin-stat span{font-size:16px}
+.admin-status h2{font-size:28px}
+.admin-status select{height:52px;font-size:16px;margin:11px 0}
+.thead,.admin-row{font-size:15px}
+.admin-row{padding:13px 7px}
+.admin-list-row{font-size:15px;padding:15px 0}
+
+/* Extra compact sizing */
+header{padding:16px 20px}
+header h1{font-size:26px}
+main{padding:18px;max-width:680px}
+.card{padding:20px;border-radius:17px}
+h2{font-size:26px}
+.subtitle{font-size:16px;margin-bottom:19px}
+label{font-size:15px}
+select,input{height:49px;font-size:15px}
+.field{margin-bottom:18px}
+button.login{height:53px;font-size:18px}
+.employee-nav{gap:8px;margin-bottom:21px}
+.employee-nav button,.nav-back,.back-home,.camera-buttons button{padding:11px 16px;font-size:15px}
+.task-card h2{font-size:26px}
+.camera-message{font-size:15px;padding:16px}
+.cyan-btn{padding:11px 16px;font-size:15px}
+.preview-testing,.help-box{font-size:15px;padding:15px;margin-top:16px}
+.admin-stat{padding:18px;margin-bottom:16px}
+.admin-stat strong{font-size:38px}
+.admin-stat span{font-size:15px}
+.admin-status h2{font-size:26px}
+.admin-status select{height:49px;font-size:15px}
+.admin-row{font-size:14px;padding:11px 6px}
+
+.latest-completion{background:#101010;border:1px solid #2c2c2c;border-radius:17px;padding:18px;margin-bottom:18px;font-size:17px;line-height:1.45}
+.latest-completion strong{color:#63e6a1;font-size:19px}
+.latest-completion small{color:#888}
+</style>
+</head>
+<body>
+<header><h1>Employee Task 2</h1></header>
+<main>
+<section class="card">
+<h2>Employee Login</h2>
+<p class="subtitle">Select your name and enter your password.</p>
+
+<div class="field">
+<label for="employee">Employee</label>
+<select id="employee">
+<option value="">Select your name</option>
+<option>Amari</option>
+<option>Cole</option>
+<option>Anden</option>
+<option>Toby</option>
+<option>Ray</option>
+<option>Robert</option>
+<option>Daily (Administrator)</option>
+</select>
+</div>
+
+<div class="field">
+<label for="password">Password</label>
+<div class="password-wrap">
+<input id="password" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="4" placeholder="Enter your password">
+<button class="eye" type="button" onclick="togglePassword()" aria-label="Show password">◉</button>
+</div>
+</div>
+
+<button class="login" onclick="login()">Login</button>
+<div id="message" class="message"></div>
+</section>
+</main>
+
+
+<section id="adminDashboard" class="admin-dashboard" style="display:none">
+  <div class="employee-nav">
+    <button class="nav-back" type="button" onclick="adminHome()">← Back</button>
+    <button class="nav-active" type="button" onclick="showAdminDashboard()">Dashboard</button>
+    <button type="button" onclick="showAdminTasks()">Tasks &amp; QR Codes</button>
+    <button type="button" onclick="showEmployees()">Employees</button>
+    <button type="button" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card admin-scan-card">
+    <h2 style="font-size:24px">Complete a Task</h2>
+    <p class="subtitle">Daily can also scan the QR code posted at the task location to record a completed task.</p>
+    <button class="cyan-btn wide" type="button" onclick="openAdminScanner()">Scan Task QR Code</button>
+  </div>
+  <div id="adminMain"><div id="latestCompletion" class="latest-completion" style="display:none"></div>
+  
+    <div class="admin-stat">
+      <strong id="completedToday">0</strong>
+      <span>Completed today</span>
+    </div>
+    <div class="admin-stat">
+      <strong id="outstandingToday">21</strong>
+      <span>Outstanding today</span>
+    </div>
+    <div class="admin-stat">
+      <strong id="employeeTotal">7</strong>
+      <span>Employees</span>
+    </div>
+
+    <div class="card admin-status">
+      <h2>Today's Task Status</h2>
+      <select id="adminEmployeeFilter" onchange="filterAdminTable()">
+        <option>All employees</option>
+        <option>Toby</option><option>Amari</option><option>Cole</option>
+        <option>Ray</option><option>Robert</option><option>Daily</option>
+        <option>Anden</option>
+      </select>
+      <select id="adminStatusFilter" onchange="filterAdminTable()">
+        <option>All statuses</option>
+        <option>Done</option>
+        <option>Not Done</option>
+      </select>
+      <div class="admin-table">
+        <div class="thead"><span>Employee</span><span>Task</span><span>Location</span><span>Status</span><span>Time</span></div>
+        <div id="adminRows"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminTasks" class="card" style="display:none">
+    <h2>Tasks &amp; QR Codes</h2>
+    <p class="subtitle">Tasks will be assigned to W17 or W39, with a QR code posted at each physical task location.</p>
+    <div class="admin-list-row"><strong>Clean Walls</strong><span>QR code • Location pending</span></div>
+    <div class="admin-list-row"><strong>Clean Bathroom</strong><span>QR code • Location pending</span></div>
+    <div class="admin-list-row"><strong>Clean Office</strong><span>QR code • Location pending</span></div>
+  </div>
+
+  <div id="adminEmployees" class="card" style="display:none"><p class="subtitle">Toby is assigned to both W17 and W39. The QR code scanned at the task location determines which location is recorded.</p>
+    <h2>Employees</h2>
+    <div class="admin-list-row"><strong>Amari</strong><span>W39</span></div>
+    <div class="admin-list-row"><strong>Cole</strong><span>W39</span></div>
+    <div class="admin-list-row"><strong>Anden</strong><span>W39</span></div>
+    <div class="admin-list-row"><strong>Toby</strong><span>W17 + W39</span></div>
+    <div class="admin-list-row"><strong>Ray</strong><span>W17</span></div>
+    <div class="admin-list-row"><strong>Robert</strong><span>W17</span></div>
+    <div class="admin-list-row"><strong>Daily</strong><span>Administrator</span></div>
+  </div>
+</section>
+<section id="dashboard" class="dashboard" style="display:none">
+  <div class="employee-nav">
+    
+    <button class="nav-active" type="button" onclick="showScan()">Scan Task</button>
+    <button type="button" onclick="showMyTasks()">My Tasks</button>
+    <button type="button" onclick="changePassword()">Change Password</button>
+    <button type="button" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card task-card" id="scanPanel">
+    
+    <h2>Scan a Task QR Code</h2>
+    <p class="subtitle">Point the camera at the QR code for the task you completed.</p>
+
+    <div class="camera-area">
+      <div class="camera-message">
+        Camera access was unavailable. Allow camera permission or use a separate QR scanner app and enter the task code below.
+      </div>
+      <input id="taskCode" type="text" placeholder="Example: TASK-001">
+      <button class="cyan-btn" type="button" onclick="submitTaskCode()">Submit Task Code</button>
+    </div>
+
+    <div id="scanResult" class="scan-result" style="display:none"></div>
+
+    <div class="camera-buttons">
+      <button type="button" onclick="startCamera()">Start Camera</button>
+      <button type="button" onclick="stopCamera()">Stop Camera</button>
+    </div>
+
+    <div class="preview-testing">
+      <strong>Preview testing</strong>
+      <p>If camera scanning is unavailable in the HTML preview, enter a task code below.</p>
+      <div class="test-row">
+        <input id="testCode" type="text" value="TASK-001">
+        <button class="cyan-btn" type="button" onclick="testTask()">Test Task</button>
+      </div>
+    </div>
+
+    <div class="help-box">
+      If your phone/browser does not support camera scanning, use a QR scanner app. The QR code should contain a task ID such as <strong>TASK-001</strong>.
+    </div>
+  </div>
+
+  <div class="card" id="homePanel" style="display:none">
+    <h2>Employee Home</h2>
+    <p class="subtitle">Welcome back, <span id="homeName"></span>.</p>
+    <button class="cyan-btn wide" type="button" onclick="showScan()">Scan Task</button>
+  </div>
+
+  <div class="card" id="tasksPanel" style="display:none">
+    <button class="back-home" type="button" onclick="showHome()">← Back</button>
+    <h2>My Tasks</h2>
+    <div id="taskHistory"><p class="subtitle">No completed tasks yet.</p></div>
+  </div>
+</section>
+
+<div id="adminScanner" class="overlay" style="display:none">
+  <div class="scanner-card">
+    <button class="close" onclick="closeAdminScanner()">×</button>
+    <h2>Scan Task QR Code</h2>
+    <p class="subtitle">Scan the QR code posted where Daily completed the task.</p>
+    <div class="camera-box">📷<br><span>Camera / QR scanner</span></div>
+    <input id="adminTaskCode" type="text" placeholder="Example: TASK-001">
+    <button class="cyan-btn wide" type="button" onclick="submitAdminTask()">Submit Task Code</button>
+    <div id="adminScanResult" class="scan-result" style="display:none"></div>
+  </div>
+</div>
+
+<div id="scanner" class="overlay" style="display:none">
+  <div class="scanner-card">
+    <button class="close" onclick="closeTaskScanner()">×</button>
+    <h2>Scan Task QR Code</h2>
+    <p class="subtitle">Use the phone camera to scan the QR code posted where the task is completed.</p>
+    <div class="camera-box">📷<br><span>Camera / QR scanner</span></div>
+    <button class="login" onclick="simulateScan()">Simulate QR Scan</button>
+    <p class="note">This preview uses a simulated scan. The production version can use the phone's camera and QR scanner.</p>
+  </div>
+</div>
+<script>
+const employeeLocations = {
+  'Amari': 'W39',
+  'Cole': 'W39',
+  'Anden': 'W39',
+  'Toby': ['W17','W39'],
+  'Ray': 'W17',
+  'Robert': 'W17'
+};
+
+const employeeTaskTrackerState={
+get completed(){
+ try{
+  const raw=JSON.parse(localStorage.getItem('employeeTaskTrackerCompleted')||'[]');
+  const map={'TASK-001':'Clean Walls','YASK-001':'Clean Walls','TASK-002':'Clean Office','YASK-002':'Clean Office','TASK-003':'Clean Bathroom','YASK-003':'Clean Bathroom'};
+  const normalized=raw.map(x=>{
+   const code=String(x.qrCode||x.task||'').toUpperCase();
+   return map[code]?{...x,task:map[code],qrCode:x.qrCode||x.task}:x;
+  });
+  localStorage.setItem('employeeTaskTrackerCompleted',JSON.stringify(normalized));
+  return normalized;
+ }catch(e){return []}
+},
+set completed(v){localStorage.setItem('employeeTaskTrackerCompleted',JSON.stringify(v))}
+};
+const adminTaskData=[
+['Toby','Clean Walls','In prep cabinet','Not Done','—'],['Toby','Clean Bathroom','Bathroom','Not Done','—'],['Toby','Clean Office','Office','Not Done','—'],
+['Amari','Clean Walls','In prep cabinet','Not Done','—'],['Amari','Clean Bathroom','Bathroom','Not Done','—'],['Amari','Clean Office','Office','Not Done','—'],
+['Cole','Clean Walls','In prep cabinet','Not Done','—'],['Cole','Clean Bathroom','Bathroom','Not Done','—'],['Cole','Clean Office','Office','Not Done','—'],
+['Ray','Clean Walls','In prep cabinet','Not Done','—'],['Ray','Clean Bathroom','Bathroom','Not Done','—'],['Ray','Clean Office','Office','Not Done','—'],
+['Robert','Clean Walls','In prep cabinet','Not Done','—'],['Robert','Clean Bathroom','Bathroom','Not Done','—'],['Robert','Clean Office','Office','Not Done','—'],
+['Daily','Clean Walls','In prep cabinet','Not Done','—'],['Daily','Clean Bathroom','Bathroom','Not Done','—'],['Daily','Clean Office','Office','Not Done','—'],
+['Anden','Clean Walls','In prep cabinet','Not Done','—'],['Anden','Clean Bathroom','Bathroom','Not Done','—'],['Anden','Clean Office','Office','Not Done','—']];
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));}
+function login(){const employee=document.getElementById('employee').value,password=document.getElementById('password').value,msg=document.getElementById('message');if(!employee||!password){msg.textContent='Please select your name and enter your password.';return}if(password!=='0000'){msg.textContent='For this prototype, the default password is 0000.';return}document.querySelector('main > .card').style.display='none';if(employee==='Daily (Administrator)'){showAdmin()}else{document.getElementById('dashboard').style.display='block';document.getElementById('homeName').textContent=employee;renderMyTasks();showScan();}}
+function togglePassword(){const p=document.getElementById('password');p.type=p.type==='password'?'text':'password';}
+function showScan(){document.getElementById('scanPanel').style.display='block';document.getElementById('homePanel').style.display='none';document.getElementById('tasksPanel').style.display='none'}
+function showHome(){document.getElementById('scanPanel').style.display='block';document.getElementById('homePanel').style.display='none';document.getElementById('tasksPanel').style.display='none'}
+function showMyTasks(){
+ document.getElementById('scanPanel').style.display='none';
+ document.getElementById('homePanel').style.display='none';
+ document.getElementById('tasksPanel').style.display='block';
+ renderMyTasks();
+}
+function renderMyTasks(){
+ const employee=document.getElementById('employee').value;
+ const history=document.getElementById('taskHistory');
+ const mine=employeeTaskTrackerState.completed.filter(x=>x.employee===employee);
+ if(!mine.length){history.innerHTML='<p class="subtitle">No completed tasks yet.</p>';return;}
+ history.innerHTML='';
+ mine.forEach(item=>{
+   const row=document.createElement('div');
+   row.style.cssText='padding:16px 0;border-bottom:1px solid #222;font-size:18px';
+   row.innerHTML='<strong>'+escapeHtml(item.task)+'</strong><br><small style="color:#888">'+escapeHtml(item.qrCode||'QR code')+' • '+escapeHtml(item.time||'Completed')+' • '+escapeHtml(item.location||'QR location')+'</small>';
+   history.appendChild(row);
+ });
+}
+function logout(){document.getElementById('dashboard').style.display='none';document.getElementById('adminDashboard').style.display='none';document.querySelector('main > .card').style.display='block';document.getElementById('password').value='';document.getElementById('message').textContent='';}
+function changePassword(){alert('Password change screen will be added after the employee/location setup is finalized.')}
+function startCamera(){alert('Camera scanning will be connected to the phone camera in the app version. The HTML preview uses the task-code fallback.')}
+function stopCamera(){alert('Camera stopped.')}
+function submitTaskCode(){const code=document.getElementById('taskCode').value.trim();if(!code){showScanError('Please enter a task code.');return}const map={'TASK-001':'Clean Walls','YASK-001':'Clean Walls','TASK-002':'Clean Office','YASK-002':'Clean Office','TASK-003':'Clean Bathroom','YASK-003':'Clean Bathroom'};completeTask(map[code]||code,code)}
+function testTask(){const code=document.getElementById('testCode').value.trim();if(!code){showScanError('Please enter a test task code.');return}const map={'TASK-001':'Clean Walls','YASK-001':'Clean Walls','TASK-002':'Clean Office','YASK-002':'Clean Office','TASK-003':'Clean Bathroom','YASK-003':'Clean Bathroom'};completeTask(map[code]||code,code)}
+function showScanError(code){const r=document.getElementById('scanResult');r.style.display='block';r.style.color='#ff6268';r.innerHTML='QR code not recognized.<br><small>Scanned value: '+escapeHtml(code)+'</small>'}
+function recordCompletedTask(taskName,qrCode){const employee=document.getElementById('employee').value,now=new Date(),item={employee,task:taskName,qrCode,location:'QR location (W17/W39 from QR)',status:'Done',time:now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};const list=employeeTaskTrackerState.completed;list.unshift(item);employeeTaskTrackerState.completed=list;return item}
+function completeTask(taskName,code){const item=recordCompletedTask(taskName,code),r=document.getElementById('scanResult');r.style.display='block';r.style.color='#63e6a1';r.innerHTML='Task recognized.<br><small>'+escapeHtml(item.task)+' ('+escapeHtml(code)+') — completion recorded for '+escapeHtml(item.employee)+'.</small>';const history=document.getElementById('taskHistory');if(history.querySelector('.subtitle'))history.innerHTML='';const row=document.createElement('div');row.style.cssText='padding:16px 0;border-bottom:1px solid #222;font-size:18px';row.innerHTML='<strong>'+escapeHtml(item.task)+'</strong><br><small style="color:#888">'+escapeHtml(item.qrCode)+' • Completed just now • QR location will be identified</small>';history.prepend(row);refreshAdminDashboard()}
+function showAdmin(){document.querySelector('main > .card').style.display='none';document.getElementById('dashboard').style.display='none';document.getElementById('adminDashboard').style.display='block';showAdminDashboard();refreshAdminDashboard()}
+function showAdminDashboard(){document.getElementById('adminMain').style.display='block';document.getElementById('adminTasks').style.display='none';document.getElementById('adminEmployees').style.display='none'}
+function showAdminTasks(){document.getElementById('adminMain').style.display='none';document.getElementById('adminTasks').style.display='block';document.getElementById('adminEmployees').style.display='none'}
+function showEmployees(){document.getElementById('adminMain').style.display='none';document.getElementById('adminTasks').style.display='none';document.getElementById('adminEmployees').style.display='block'}
+function adminHome(){showAdminDashboard()}
+function refreshAdminDashboard(){const completed=employeeTaskTrackerState.completed,rows=document.getElementById('adminRows');if(!rows)return;rows.innerHTML='';const map={};completed.forEach(x=>map[x.employee+'|'+x.task]=x);adminTaskData.forEach(r=>{const item=map[r[0]+'|'+r[1]],row=document.createElement('div');row.className='admin-row';row.dataset.employee=r[0];row.dataset.status=item?'Done':'Not Done';row.innerHTML='<span>'+escapeHtml(r[0])+'</span><span>'+escapeHtml(r[1])+'</span><span>'+escapeHtml(item?item.location:r[2])+'</span><span class="'+(item?'status-done':'status-not')+'">'+(item?'✓ Done':'× Not Done')+'</span><span>'+escapeHtml(item?item.time:'—')+'</span>';rows.appendChild(row)});document.getElementById('completedToday').textContent=completed.length;document.getElementById('outstandingToday').textContent=Math.max(0,adminTaskData.length-completed.length);const latest=document.getElementById('latestCompletion');if(latest){if(completed.length){const x=completed[0];latest.style.display='block';latest.innerHTML='<strong>Latest Task Completed</strong><br><span>'+escapeHtml(x.employee)+' completed '+escapeHtml(x.task)+'</span><br><small>'+escapeHtml(x.location)+' • '+escapeHtml(x.time)+'</small>'}else latest.style.display='none'}}
+function filterAdminTable(){const emp=document.getElementById('adminEmployeeFilter').value,status=document.getElementById('adminStatusFilter').value;document.querySelectorAll('#adminRows .admin-row').forEach(row=>row.style.display=(emp==='All employees'||row.dataset.employee===emp)&&(status==='All statuses'||row.dataset.status===status)?'grid':'none')}
+</script>
+</body>
+</html>
